@@ -3,8 +3,6 @@ import { computed, ref } from 'vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 
 interface OrderItem {
-    product_id: number;
-    product_variant_id: number | null;
     product_name: string;
     variant_options: Record<string, string> | null;
     unit_price: string | number;

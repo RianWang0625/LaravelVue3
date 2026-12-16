@@ -107,24 +107,13 @@ class CartController extends Controller
             $price = $result['price'];
             $subtotal = round($price * $quantity, 2);
 
-            $image = $product->image;
-            // 取得商品圖片網址
-            $imageUrl = $image
-                ? (
-                    str_starts_with($image, 'http://') ||
-                    str_starts_with($image, 'https://') ||
-                    str_starts_with($image, '/')
-                        ? $image
-                        : asset('storage/' . ltrim($image, '/'))
-                )
-                : null;
             $items[] = [
                 'key' => $key,
                 'product_id' => $product->id,
                 'variant_id' => $variant?->id,
                 'name' => $product->name,
                 'options' => $variant?->options ?? [],
-                'image_url' => $imageUrl,
+                'image_url' => $product->image_url,
                 'price' => $price,
                 'quantity' => $quantity,
                 'stock' => $result['stock'],

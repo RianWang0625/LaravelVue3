@@ -11,15 +11,12 @@ interface Site {
 
 interface Order {
     id: number;
-    site_id: number;
     site: { id: number; name: string } | null;
     order_number: string;
     customer_name: string;
-    customer_phone: string;
     total: string | number;
     payment_status: string;
     order_status: string;
-    items_count: number;
     created_at: string;
 }
 
@@ -187,7 +184,6 @@ function formatDate(value: string): string {
 
                                 <td>
                                     <strong>{{ order.customer_name }}</strong>
-                                    <small>{{ order.customer_phone }}</small>
                                 </td>
 
                                 <td class="amount">{{ money(order.total) }}</td>
@@ -381,12 +377,6 @@ th {
 .order-number {
     font-weight: 700;
     color: #244c8f;
-}
-
-td small {
-    display: block;
-    margin-top: 5px;
-    color: #64748b;
 }
 
 .amount {

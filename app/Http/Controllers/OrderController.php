@@ -48,9 +48,12 @@ class OrderController extends Controller
         $selectedSite = $request->query('site_id');
 
         $query = Order::query()
+            ->select([
+                'id', 'site_id', 'order_number', 'customer_name', 'total',
+                'payment_status', 'order_status', 'created_at',
+            ])
             ->whereIn('site_id', $siteIds)
-            ->with(['site:id,name'])
-            ->withCount('items');
+            ->with('site:id,name');
 
         // 依網站篩選訂單
         if ($selectedSite !== null && $selectedSite !== '') {
@@ -71,7 +74,8 @@ class OrderController extends Controller
         $orders = $query
             ->latest()
             ->paginate(15)
-            ->withQueryString();
+            ->withQueryString()
+            ->through(fn (Order $order) => $order->makeHidden('site_id'));
 
         return Inertia::render('Orders/Index', [
             'sites' => $sites,
@@ -91,7 +95,16 @@ class OrderController extends Controller
         $order->load(['site:id,name', 'items']);
 
         return Inertia::render('Orders/Show', [
-            'order' => $order,
+            'order' => $order->only([
+                'id', 'order_number', 'site', 'customer_name', 'customer_phone', 'customer_email',
+                'recipient_name', 'recipient_phone', 'shipping_address', 'shipping_method',
+                'shipping_company', 'tracking_number', 'customer_note', 'subtotal',
+                'shipping_fee', 'discount_amount', 'total', 'payment_status', 'order_status', 'created_at',
+            ]) + [
+                'items' => $order->items->map->only([
+                    'id', 'product_name', 'variant_options', 'unit_price', 'quantity', 'subtotal',
+                ]),
+            ],
         ]);
     }
 

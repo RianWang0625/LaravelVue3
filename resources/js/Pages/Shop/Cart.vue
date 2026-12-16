@@ -1,5 +1,6 @@
 
 <script setup lang="ts">
+import ProductImage from '../../Components/ProductImage.vue'
 import { computed, ref } from 'vue'
 import { Link, router, usePage } from '@inertiajs/vue3'
 
@@ -122,12 +123,12 @@ function removeItem(item: CartItem) {
                         class="cart-item"
                     >
                         <div class="product-image">
-                            <img
-                                v-if="item.image_url"
+                            <ProductImage
                                 :src="item.image_url"
                                 :alt="item.name"
-                            />
-                            <span v-else>暫無圖片</span>
+                            >
+                                <span>暫無圖片</span>
+                            </ProductImage>
                         </div>
 
                         <div class="product-info">

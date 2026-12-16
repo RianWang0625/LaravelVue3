@@ -3,12 +3,14 @@
 use App\Http\Controllers\Admin\SiteController as AdminSiteController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Middleware\EnsureSitePublished;
+use App\Http\Middleware\ThrottleCheckout;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProductImageController;
 use App\Http\Controllers\ProductVariantController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\CartController;
@@ -25,7 +27,7 @@ Route::middleware('guest')->group(function () {
     Route::get('/register', [RegisteredUserController::class, 'create'])
         ->name('register');
 
-    Route::post('/register', [RegisteredUserController::class, 'store']);
+    Route::post('/register', [RegisteredUserController::class, 'store'])->middleware('throttle:register-ip');
 });
 
 // 登入路由
@@ -33,7 +35,7 @@ Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])
         ->name('login');
 
-    Route::post('/login', [AuthenticatedSessionController::class, 'store']);
+    Route::post('/login', [AuthenticatedSessionController::class, 'store'])->middleware('throttle:login-ip');
 });
 
 // 登出路由
@@ -155,6 +157,9 @@ Route::get('/shop/{site}/products/{product}', [
     'show'
 ])->name('shop.products.show');
 
+Route::get('/shop/{site}/products/{product}/image', [ProductImageController::class, 'show'])
+    ->name('shop.products.image');
+
 // ==================================================
 // 買家購物車、結帳及訂單成功頁
 // 只有已正式發布的網站可以使用
@@ -184,6 +189,7 @@ Route::middleware(EnsureSitePublished::class)->group(function () {
 
     // 送出訂單
     Route::post('/shop/{site}/checkout', [CheckoutController::class, 'store'])
+        ->middleware(ThrottleCheckout::class)
         ->name('shop.checkout.store');
 
     // 顯示訂單成功頁

@@ -5,13 +5,16 @@ namespace App\Http\Controllers;
 use Illuminate\Support\Facades\Gate;
 use App\Models\Product;
 use App\Models\Site;
+use App\Support\ProductImages;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 class ProductController extends Controller
 {
+    public function __construct(private ProductImages $images) {}
+
     // 顯示商品列表
     public function index()
     {
@@ -52,8 +55,7 @@ class ProductController extends Controller
 
         // 上傳商品圖片
         if ($request->hasFile('image')) {
-            $imagePath = $request->file('image')
-                ->store('products', 'public');
+            $imagePath = $this->images->store($request->file('image'));
         }
 
         try {
@@ -66,9 +68,7 @@ class ProductController extends Controller
                 'is_active' => true,
             ]);
         } catch (\Throwable $e) {
-            if ($imagePath) {
-                Storage::disk('public')->delete($imagePath);
-            }
+            $this->images->deleteUnreferenced($imagePath);
 
             throw $e;
         }
@@ -96,30 +96,31 @@ class ProductController extends Controller
 
         unset($validated['image']);
 
-        $oldImagePath = $product->image;
         $newImagePath = null;
 
         // 更換商品圖片
         if ($request->hasFile('image')) {
-            $newImagePath = $request->file('image')
-                ->store('products', 'public');
+            $newImagePath = $this->images->store($request->file('image'));
 
             $validated['image'] = $newImagePath;
         }
 
         try {
-            $product->update($validated);
-        } catch (\Throwable $e) {
-            if ($newImagePath) {
-                Storage::disk('public')->delete($newImagePath);
-            }
+            $oldImagePath = DB::transaction(function () use ($product, $validated) {
+                $locked = Product::query()->lockForUpdate()->findOrFail($product->id);
+                $previous = $locked->image;
+                $locked->update($validated);
 
+                return $previous;
+            });
+        } catch (\Throwable $e) {
+            $this->images->deleteUnreferenced($newImagePath);
             throw $e;
         }
 
         // 刪除舊商品圖片
-        if ($newImagePath && $oldImagePath && $oldImagePath !== $newImagePath) {
-            Storage::disk('public')->delete($oldImagePath);
+        if ($newImagePath !== null) {
+            $this->images->deleteUnreferenced($oldImagePath);
         }
 
         return redirect()->route('products.index')
@@ -134,14 +135,14 @@ class ProductController extends Controller
         Site::where('owner_user_id', Auth::id())
             ->findOrFail($product->site_id);
 
-        $imagePath = $product->image;
+        $imagePath = DB::transaction(function () use ($product) {
+            $locked = Product::query()->lockForUpdate()->findOrFail($product->id);
+            $imagePath = $locked->image;
+            $locked->delete();
 
-        $product->delete();
-
-        // 刪除商品圖片
-        if ($imagePath) {
-            Storage::disk('public')->delete($imagePath);
-        }
+            return $imagePath;
+        });
+        $this->images->deleteUnreferenced($imagePath);
 
         return redirect()->route('products.index')
             ->with('success', '商品刪除成功');

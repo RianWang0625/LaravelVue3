@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Order extends Model
 {
+    protected $hidden = ['access_token', 'checkout_token'];
+
     // 設定可批次寫入欄位
     protected $fillable = [
         'site_id',

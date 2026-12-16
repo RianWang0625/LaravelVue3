@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ProductImage from '../../Components/ProductImage.vue';
 import { computed } from 'vue';
 // 模板只負責商店畫面與商品連結
 import { Link } from '@inertiajs/vue3';
@@ -14,7 +15,7 @@ interface Product {
     id: number;
     name: string;
     description: string | null;
-    image: string | null;
+    image_url: string | null;
     price: string | number;
     stock: number;
     variants: Variant[];
@@ -49,10 +50,6 @@ const props = defineProps<{
 
 const shopUrl = `/shop/${props.site.id}`;
 
-// 商品圖片網址
-function imageUrl(path: string | null): string {
-    return path ? `/storage/${path}` : '';
-}
 
 // 商品售價顯示
 function displayPrice(product: Product): string {
@@ -160,16 +157,13 @@ const filteredProducts = computed(() => {
                     class="product-card"
                 >
                     <div class="image-area">
-                        <img
-                            v-if="product.image"
-                            :src="imageUrl(product.image)"
+                        <ProductImage
+                            :src="product.image_url"
                             :alt="product.name"
                             loading="lazy"
-                        />
-
-                        <span v-else class="no-image">
-                            暫無商品圖片
-                        </span>
+                        >
+                            <span class="no-image">暫無商品圖片</span>
+                        </ProductImage>
 
                         <span
                             v-if="availableStock(product) === 0"

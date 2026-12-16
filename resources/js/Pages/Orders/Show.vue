@@ -27,13 +27,11 @@ interface Order {
     shipping_fee: string | number;
     discount_amount: string | number;
     total: string | number;
-    payment_method: string;
     payment_status: string;
     order_status: string;
     customer_note: string | null;
     shipping_company: string | null;
     tracking_number: string | null;
-    shipped_at: string | null;
     created_at: string;
     items: OrderItem[];
 }

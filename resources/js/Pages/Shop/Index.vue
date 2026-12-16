@@ -18,7 +18,7 @@ interface Product {
     id: number;
     name: string;
     description: string | null;
-    image: string | null;
+    image_url: string | null;
     price: string | number;
     stock: number;
     variants: Variant[];

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ProductImage from '../../Components/ProductImage.vue';
 import { ref, onBeforeUnmount } from 'vue';
 import { Head, useForm, router } from '@inertiajs/vue3';
 
@@ -19,7 +20,7 @@ interface Product {
     description: string | null;
     price: string | number;
     stock: number;
-    image: string | null;
+    image_url: string | null;
     is_active: boolean | number;
     variants?: ProductVariant[];
 }
@@ -51,9 +52,6 @@ const editImageError = ref('');
 const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
 const maxImageSize = 5 * 1024 * 1024;
 
-function imageUrl(path: string | null): string | null {
-    return path ? '/storage/' + path : null;
-}
 
 function clearPreview(url: string | null) {
     if (url?.startsWith('blob:')) {
@@ -150,7 +148,7 @@ function startEdit(product: Product) {
     editForm.is_active = Boolean(product.is_active);
     editForm.image = null;
 
-    editImagePreview.value = imageUrl(product.image);
+    editImagePreview.value = product.image_url;
     editImageError.value = '';
 
     editForm.clearErrors();
@@ -499,13 +497,13 @@ onBeforeUnmount(() => {
                     <template v-for="product in products" :key="product.id">
                         <tr>
                             <td>
-                                <img
-                                    v-if="product.image"
-                                    :src="imageUrl(product.image) ?? undefined"
+                                <ProductImage
+                                    :src="product.image_url"
                                     :alt="product.name"
                                     class="product-image"
-                                />
-                                <span v-else>無圖片</span>
+                                >
+                                    <span>無圖片</span>
+                                </ProductImage>
                             </td>
 
                             <td>{{ product.name }}</td>
@@ -617,7 +615,7 @@ onBeforeUnmount(() => {
                                         {{ editImageError || editForm.errors.image }}
                                     </p>
 
-                                    <img
+                                    <ProductImage
                                         v-if="editImagePreview"
                                         :src="editImagePreview"
                                         class="preview-image"

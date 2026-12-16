@@ -1,5 +1,6 @@
 
 <script setup lang="ts">
+import ProductImage from '../../Components/ProductImage.vue';
 import { computed, ref, watch } from 'vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 
@@ -16,7 +17,7 @@ interface Product {
     id: number;
     name: string;
     description: string | null;
-    image: string | null;
+    image_url: string | null;
     price: string | number;
     stock: number;
     variants: Variant[];
@@ -84,23 +85,6 @@ const formattedPrice = computed(() => {
 const formattedSubtotal = computed(() => {
     const subtotal = Number(currentPrice.value) * quantity.value;
     return `NT$ ${subtotal.toLocaleString('zh-TW')}`;
-});
-
-// 商品圖片網址
-const imageUrl = computed(() => {
-    const image = props.product.image;
-
-    if (!image) return null;
-
-    if (
-        image.startsWith('http://') ||
-        image.startsWith('https://') ||
-        image.startsWith('/')
-    ) {
-        return image;
-    }
-
-    return `/storage/${image}`;
 });
 
 const shopUrl = `/shop/${props.site.id}`;
@@ -233,13 +217,10 @@ const canAddToCart = computed(() => {
             <div class="product-layout">
                 <!-- 商品圖片 -->
                 <div class="image-box">
-                    <img
-                        v-if="imageUrl"
-                        :src="imageUrl"
+                    <ProductImage
+                        :src="product.image_url"
                         :alt="product.name"
                     />
-
-                    <span v-else>暫無商品圖片</span>
                 </div>
 
                 <!-- 商品資訊 -->

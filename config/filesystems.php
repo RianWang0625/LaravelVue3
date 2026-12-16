@@ -38,9 +38,18 @@ return [
             'report' => false,
         ],
 
+        'product-images' => [
+            'driver' => 'local',
+            'root' => storage_path('app/product-images'),
+            'visibility' => 'private',
+            'lazy_root_creation' => true,
+            'throw' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
+            'lazy_root_creation' => true,
             'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
             'visibility' => 'public',
             'throw' => false,

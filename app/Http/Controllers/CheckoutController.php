@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Arr;
+
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductVariant;
@@ -141,7 +143,10 @@ class CheckoutController extends Controller
 
         $result = $this->getCartItems($site, $cart);
 
-        $checkoutToken = Str::random(64);
+        $checkoutToken = $request->session()->get('shop_checkout_limited_'.$site->getKey())
+            ? $request->session()->get($this->tokenKey($site))
+            : null;
+        $checkoutToken ??= Str::random(64);
 
         $request->session()->put(
             $this->tokenKey($site),
@@ -153,11 +158,9 @@ class CheckoutController extends Controller
                 'id' => $site->id,
                 'name' => $site->name,
             ],
-            'items' => array_map(function ($item) {
-                unset($item['stock_model']);
-
-                return $item;
-            }, $result['items']),
+            'items' => array_map(fn (array $item) => Arr::only($item, [
+                'product_name', 'variant_options', 'unit_price', 'quantity', 'subtotal',
+            ]), $result['items']),
             'subtotal' => $result['subtotal_cents'] / 100,
             'shippingFee' => 60,
             'total' => ($result['subtotal_cents'] + 6000) / 100,
